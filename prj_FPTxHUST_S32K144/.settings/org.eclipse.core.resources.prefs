@@ -1,0 +1,14 @@
+eclipse.preferences.version=1
+encoding//include/DHT11.h=UTF-8
+encoding//include/board.h=UTF-8
+encoding//include/can_bus.h=UTF-8
+encoding//include/can_frames.h=UTF-8
+encoding//include/timer_us.h=UTF-8
+encoding//include/uart.h=UTF-8
+encoding//src/DHT11.c=UTF-8
+encoding//src/can_bus.c=UTF-8
+encoding//src/clock.c=UTF-8
+encoding//src/led.c=UTF-8
+encoding//src/main.c=UTF-8
+encoding//src/timer_us.c=UTF-8
+encoding//src/uart.c=UTF-8
