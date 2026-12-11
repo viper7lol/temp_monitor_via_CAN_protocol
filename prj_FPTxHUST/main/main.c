@@ -2,23 +2,10 @@
  * ESP32-S3 nhan khung trang thai tu S32K144 qua CAN (TWAI), xu ly du lieu,
  * va day JSON qua Wi-Fi len FastAPI Web Dashboard.
  *
- * Driver TWAI MOI (esp_twai.h / esp_twai_onchip.h), ESP-IDF v5.5 / v6.x.
- *
- * Khung CAN: ID 0x100, DLC 7, 500 kbit/s
- *   B0 nhiet do phan nguyen (C), B1 do am phan nguyen (%RH), B2 trang thai DHT11,
- *   B3 canh bao S32K144 (1 = nhiet do cao), B4 alive_cnt,
- *   B5 nhiet do phan thap phan, B6 do am phan thap phan
- * Van nhan khung 5 byte cua firmware S32K144 cu (khi do phan thap phan = 0).
- *
- * Phan cung: GPIO4 = TWAI_TX -> CTX module TJA1051 (noi thang),
- *            GPIO5 = TWAI_RX <- CRX module qua chia ap 1 k / 2 k.
- * Module: VCC = 5 V, S = GND, co san 120 Ohm dau cuoi.
- * CRX ra 5 V (module khong co VIO): KHONG noi thang vao GPIO5.
- *
- * Luong chay:
- *   ngat on_rx_done -> s_rx_queue -> app_main (xu ly, log)
- *                   -> s_upload_queue -> http_upload_task -> FastAPI qua Wi-Fi
- * Mat khung CAN qua RX_TIMEOUT_MS -> gui heartbeat bao TIMEOUT / BUS_OFF.
+ * Driver TWAI (esp_twai.h / esp_twai_onchip.h), ESP-IDF v6.1.
+ * Khung CAN: ID 0x100, DLC 5, 500 kbit/s
+ *   B0: nhiet do (C), B1: do am (%RH), B2: trang thai DHT11,
+ *   B3: canh bao S32K144 (1 = nhiet do cao), B4: alive_cnt
  */
 #include <inttypes.h>
 #include <stdio.h>
@@ -202,17 +189,6 @@ void app_main(void)
             continue;
         }
 
-        /* Cung dinh dang voi dong "CAN TX OK" ben S32K144 de so sanh truc tiep */
-        if (m.id == ID_STATUS) {
-            char hex[3 * 8 + 1] = "";
-            int  pos = 0;
-            for (int i = 0; i < m.dlc && i < 8; i++) {
-                pos += snprintf(hex + pos, sizeof(hex) - pos, "%s%02X", i ? " " : "", m.data[i]);
-            }
-            ESP_LOGI(TAG, "CAN RX OK  ID=0x%03lX DLC=%u [%s]",
-                     (unsigned long)m.id, (unsigned)m.dlc, hex);
-        }
-
         twai_node_get_info(node, &st, &rec);
         can_telemetry_t telemetry;
         if (!can_processor_handle_frame(
@@ -229,26 +205,20 @@ void app_main(void)
         if (telemetry.dht_status == 0U) {
             ESP_LOGI(
                 TAG,
-                "T=%u.%u C (TB=%.1f) | H=%u.%u %% | State=%s%s | Alive=#%u | Seq=%" PRIu32,
-                (unsigned)telemetry.temp_c,
-                (unsigned)telemetry.temp_dec,
+                "T=%.1f C (TB=%.1f) | H=%u %% | State=%s | Alive=#%u | Seq=%" PRIu32,
+                (double)telemetry.temp_c,
                 (double)telemetry.temp_avg,
                 (unsigned)telemetry.hum_rh,
-                (unsigned)telemetry.hum_dec,
                 telemetry.engine_status,
-                telemetry.s32k_warning ? " | S32K: CANH BAO NHIET DO CAO" : "",
                 (unsigned)telemetry.alive_cnt,
                 telemetry.sequence);
         } else {
             ESP_LOGE(
                 TAG,
-                "LOI DHT11 tren S32K144: %s (%s) | Gia tri cu: %u.%u C, %u.%u %% | Alive=#%u",
-                can_processor_dht_status_desc(telemetry.dht_status),
+                "LOI DHT11 (%s) | Gia tri cu: %.1f C, %u %% | Alive=#%u",
                 telemetry.dht_status_text,
-                (unsigned)telemetry.temp_c,
-                (unsigned)telemetry.temp_dec,
+                (double)telemetry.temp_c,
                 (unsigned)telemetry.hum_rh,
-                (unsigned)telemetry.hum_dec,
                 (unsigned)telemetry.alive_cnt);
         }
 
