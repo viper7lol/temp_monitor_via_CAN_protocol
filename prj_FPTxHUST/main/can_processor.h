@@ -7,12 +7,8 @@
 
 typedef struct {
     bool        is_heartbeat;
-    uint8_t     temp_c;        /* phan nguyen nhiet do (C) - byte 0 */
-    uint8_t     hum_rh;        /* phan nguyen do am (%RH)  - byte 1 */
-    uint8_t     temp_dec;      /* phan thap phan nhiet do  - byte 5 (0 neu khung 5 byte) */
-    uint8_t     hum_dec;       /* phan thap phan do am     - byte 6 (0 neu khung 5 byte) */
-    float       temperature;   /* nhiet do day du, vd 27.4 */
-    float       humidity;      /* do am day du, vd 61.0 */
+    float       temp_c;
+    uint8_t     hum_rh;
     float       temp_avg;
     uint8_t     dht_status;
     const char *dht_status_text;
@@ -21,7 +17,7 @@ typedef struct {
     uint32_t    sequence;
     uint32_t    lost_frames;
     uint32_t    rx_err_count;
-    const char *engine_status;
+    const char *engine_status;   /* Chi 2 trang thai: "NORMAL" hoac "WARNING" */
     bool        alert_status;
     const char *can_status;
     const char *bus_state;
@@ -29,13 +25,9 @@ typedef struct {
 
 void can_processor_init(void);
 
-void can_processor_set_thresholds(float warn_c, float crit_c, float emerg_c);
+void can_processor_set_threshold(float warn_c);
 
-/* Ma trang thai DHT11 dang ma (gui len server): "OK", "NO_RESPONSE", ... */
 const char *can_processor_dht_status_str(uint8_t code);
-
-/* Mo ta trang thai DHT11 bang tieng Viet (dung cho log) */
-const char *can_processor_dht_status_desc(uint8_t code);
 
 bool can_processor_handle_frame(
     uint32_t id,
