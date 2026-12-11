@@ -9,12 +9,10 @@
 
 #include "app_config.h"
 
+/* Chi co 2 trang thai: Binh thuong (NORMAL) va Canh bao (WARNING) */
 typedef enum {
-    ST_NORMAL = 0,
-    ST_WARNING,
-    ST_CRITICAL,
-    ST_EMERGENCY,
-    ST_SENSOR_FAULT
+    ST_NORMAL  = 0,
+    ST_WARNING = 1
 } local_engine_state_t;
 
 static struct {
@@ -29,8 +27,6 @@ static struct {
     uint8_t              last_dht_status;
     local_engine_state_t prev_state;
     float                warn_c;
-    float                crit_c;
-    float                emerg_c;
 } s_proc;
 
 const char *can_processor_dht_status_str(uint8_t code)
@@ -49,73 +45,22 @@ const char *can_processor_dht_status_str(uint8_t code)
     }
 }
 
-const char *can_processor_dht_status_desc(uint8_t code)
-{
-    switch (code) {
-    case 0U:
-        return "OK";
-    case 1U:
-        return "cam bien khong phan hoi";
-    case 2U:
-        return "mat tin hieu khi doc";
-    case 3U:
-        return "sai checksum";
-    default:
-        return "khong xac dinh";
-    }
-}
-
 static const char *state_to_str(local_engine_state_t st)
 {
-    switch (st) {
-    case ST_WARNING:
-        return "WARNING";
-    case ST_CRITICAL:
-        return "CRITICAL";
-    case ST_EMERGENCY:
-        return "EMERGENCY";
-    case ST_SENSOR_FAULT:
-        return "SENSOR_FAULT";
-    case ST_NORMAL:
-    default:
-        return "NORMAL";
-    }
+    return (st == ST_WARNING) ? "WARNING" : "NORMAL";
 }
 
 static local_engine_state_t evaluate_state_with_hysteresis(float temp_c, uint8_t dht_status)
 {
     if (dht_status != 0U) {
-        return ST_SENSOR_FAULT;
+        return ST_WARNING;
     }
-
-    local_engine_state_t prev = s_proc.prev_state;
-    if (prev == ST_SENSOR_FAULT) {
-        prev = ST_NORMAL;
-    }
-
-    if (temp_c >= s_proc.emerg_c) {
-        return ST_EMERGENCY;
-    }
-    if (prev == ST_EMERGENCY && temp_c > (s_proc.emerg_c - TEMP_HYST_C)) {
-        return ST_EMERGENCY;
-    }
-
-    if (temp_c >= s_proc.crit_c) {
-        return ST_CRITICAL;
-    }
-    if ((prev == ST_CRITICAL || prev == ST_EMERGENCY) &&
-        temp_c > (s_proc.crit_c - TEMP_HYST_C)) {
-        return ST_CRITICAL;
-    }
-
     if (temp_c >= s_proc.warn_c) {
         return ST_WARNING;
     }
-    if ((prev == ST_WARNING || prev == ST_CRITICAL || prev == ST_EMERGENCY) &&
-        temp_c > (s_proc.warn_c - TEMP_HYST_C)) {
+    if (s_proc.prev_state == ST_WARNING && temp_c > (s_proc.warn_c - TEMP_HYST_C)) {
         return ST_WARNING;
     }
-
     return ST_NORMAL;
 }
 
@@ -142,19 +87,15 @@ void can_processor_init(void)
     s_proc.last_alive = -1;
     s_proc.prev_state = ST_NORMAL;
     s_proc.warn_c     = TEMP_WARN_DEFAULT_C;
-    s_proc.crit_c     = TEMP_CRIT_DEFAULT_C;
-    s_proc.emerg_c    = TEMP_EMERG_DEFAULT_C;
 }
 
-void can_processor_set_thresholds(float warn_c, float crit_c, float emerg_c)
+void can_processor_set_threshold(float warn_c)
 {
-    if (!(warn_c < crit_c && crit_c < emerg_c)) {
+    if (!(warn_c > 0.0f && warn_c <= 200.0f)) {
         return;
     }
     if (s_proc.lock != NULL && xSemaphoreTake(s_proc.lock, pdMS_TO_TICKS(50)) == pdTRUE) {
-        s_proc.warn_c  = warn_c;
-        s_proc.crit_c  = crit_c;
-        s_proc.emerg_c = emerg_c;
+        s_proc.warn_c = warn_c;
         xSemaphoreGive(s_proc.lock);
     }
 }
@@ -171,29 +112,20 @@ bool can_processor_handle_frame(
         return false;
     }
 
-    uint8_t temp_c     = data[0];
+    uint8_t temp_int   = data[0];
     uint8_t hum_rh     = data[1];
     uint8_t dht_status = data[2];
     uint8_t s32k_warn  = (data[3] != 0U) ? 1U : 0U;
     uint8_t alive_cnt  = data[4];
-    /* Khung moi 7 byte co phan thap phan; khung cu 5 byte thi phan thap phan = 0 */
-    uint8_t temp_dec   = (dlc >= 6U) ? data[5] : 0U;
-    uint8_t hum_dec    = (dlc >= 7U) ? data[6] : 0U;
+    float   temp_frac  = 0.0f;
+    if (dlc >= 6U) {
+        temp_frac = (data[5] < 10U) ? ((float)data[5] * 0.1f) : ((float)data[5] * 0.01f);
+    }
+    float temp_c = (float)temp_int + temp_frac;
 
-    /* Kiem tra gioi han vat ly hop le cho cam bien nhiet do / DHT11 */
-    if (temp_dec > 9U) {
-        temp_dec = 9U;          /* DHT11: phan thap phan la 1 chu so (0..9) */
+    if (hum_rh > 100U) {
+        hum_rh = 100U;
     }
-    if (hum_dec > 9U) {
-        hum_dec = 9U;
-    }
-    if (hum_rh >= 100U) {
-        hum_rh  = 100U;
-        hum_dec = 0U;
-    }
-
-    float temperature = (float)temp_c + (float)temp_dec / 10.0f;
-    float humidity    = (float)hum_rh + (float)hum_dec / 10.0f;
 
     if (s_proc.lock != NULL) {
         xSemaphoreTake(s_proc.lock, portMAX_DELAY);
@@ -206,24 +138,20 @@ bool can_processor_handle_frame(
             s_proc.lost_frames += gap;
         }
     }
-    s_proc.last_alive = (int)alive_cnt;
-    s_proc.sequence++;
+    s_proc.last_alive      = (int)alive_cnt;
+    s_proc.sequence       += 1U;
     s_proc.last_dht_status = dht_status;
 
     float temp_avg = (dht_status == 0U)
-                         ? push_moving_average(temperature)
-                         : ((s_proc.filter_count > 0U) ? s_proc.last_temp_avg : temperature);
+                         ? push_moving_average(temp_c)
+                         : ((s_proc.filter_count > 0U) ? s_proc.last_temp_avg : temp_c);
 
-    local_engine_state_t st = evaluate_state_with_hysteresis(temperature, dht_status);
+    local_engine_state_t st = evaluate_state_with_hysteresis(temp_c, dht_status);
     s_proc.prev_state       = st;
 
     out->is_heartbeat    = false;
     out->temp_c          = temp_c;
     out->hum_rh          = hum_rh;
-    out->temp_dec        = temp_dec;
-    out->hum_dec         = hum_dec;
-    out->temperature     = temperature;
-    out->humidity        = humidity;
     out->temp_avg        = temp_avg;
     out->dht_status      = dht_status;
     out->dht_status_text = can_processor_dht_status_str(dht_status);
@@ -233,7 +161,7 @@ bool can_processor_handle_frame(
     out->lost_frames     = s_proc.lost_frames;
     out->rx_err_count    = rx_err_count;
     out->engine_status   = state_to_str(st);
-    out->alert_status    = (st != ST_NORMAL);
+    out->alert_status    = (st == ST_WARNING);
     out->can_status      = "CONNECTED";
     out->bus_state       = bus_state ? bus_state : "ACTIVE";
 
@@ -321,10 +249,8 @@ int can_processor_format_json(
         "{"
         "\"device_id\":\"%s\","
         "\"esp32_id\":\"%s\","
-        "\"temperature\":%u,"
+        "\"temperature\":%.1f,"
         "\"humidity\":%u,"
-        "\"temperature_c\":%.1f,"
-        "\"humidity_rh\":%.1f,"
         "\"temp_avg\":%.1f,"
         "\"dht_status\":%u,"
         "\"dht_status_text\":\"%s\","
@@ -343,10 +269,8 @@ int can_processor_format_json(
         "}",
         APP_DEVICE_ID,
         APP_ESP32_ID,
-        (unsigned)t->temp_c,
+        (double)t->temp_c,
         (unsigned)t->hum_rh,
-        (double)t->temperature,
-        (double)t->humidity,
         (double)t->temp_avg,
         (unsigned)t->dht_status,
         t->dht_status_text,
@@ -363,3 +287,4 @@ int can_processor_format_json(
         APP_FIRMWARE_VERSION,
         uptime_s);
 }
+
