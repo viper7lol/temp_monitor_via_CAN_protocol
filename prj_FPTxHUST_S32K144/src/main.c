@@ -43,29 +43,41 @@ static bool temp_is_high(void)
 }
 #endif
 
+
 static void update_leds(bool read_ok, bool sensor_fault, bool can_ok)
 {
     static bool s_blink = false;
     s_blink = !s_blink;
 
+    /* 1. Lỗi cảm biến: LED đỏ nhấp nháy */
     if (sensor_fault) {
         LED_Set(LED_GREEN_PIN, false);
         LED_Set(LED_BLUE_PIN, false);
         LED_Set(LED_RED_PIN, s_blink);
-    } else if (temp_is_high()) {
+        return;
+    }
+
+    /* 2. Nhiệt độ vượt ngưỡng: LED đỏ sáng */
+    if (temp_is_high()) {
         LED_Set(LED_GREEN_PIN, false);
         LED_Set(LED_BLUE_PIN, false);
         LED_Set(LED_RED_PIN, true);
+        return;
+    }
+
+    /* 3. Trạng thái bình thường */
+    LED_Set(LED_RED_PIN, false);
+
+    /* Chỉ đảo trạng thái LED xanh lá một lần */
+    if (read_ok) {
+        LED_Toggle(LED_GREEN_PIN);
+    }
+
+    /* LED xanh dương biểu thị gửi CAN thành công */
+    if (can_ok) {
+        LED_Toggle(LED_BLUE_PIN);
     } else {
-        LED_Set(LED_RED_PIN, false);
-        if (read_ok) {
-            LED_Toggle(LED_GREEN_PIN);
-        }
-        if (can_ok) {
-            LED_Toggle(LED_BLUE_PIN);
-        } else {
-            LED_Set(LED_BLUE_PIN, false);
-        }
+        LED_Set(LED_BLUE_PIN, false);
     }
 }
 
@@ -93,14 +105,11 @@ static void send_status(DHT_Status_t st)
     uint8_t warn = temp_is_high() ? WARN_TEMP_HIGH : WARN_NONE;
     g_can_status = CAN_SendStatus(g_temp_c, g_temp_dec, g_hum_rh, g_hum_dec,
                                   (uint8_t)st, warn);
-
-    if (g_can_status == CAN_OK) {
-        g_can_tx_ok++;
-        LED_Toggle(LED_BLUE_PIN);                /* nháy xanh dương: CAN OK */
-    } else {
-        g_can_tx_fail++;
-        LED_Set(LED_BLUE_PIN, false);
-    }
+   if (g_can_status == CAN_OK) {
+    g_can_tx_ok++;
+} else {
+    g_can_tx_fail++;
+}
 
 #if APP_USE_UART
     CAN_Diag_t dg;
@@ -224,11 +233,11 @@ int main(void)
 #if APP_USE_UART
             print_reading(&data);
 #endif
+            
 #if APP_USE_CAN
-            send_status(DHT_OK);
+    send_status(DHT_OK);
+    can_ok = (g_can_status == CAN_OK);
 #endif
-            LED_Set(LED_RED_PIN, false);
-            LED_Toggle(LED_GREEN_PIN);           /* nháy xanh: đang chạy tốt */
         } else {
             if (err_cnt < 255U) {
                 err_cnt++;
@@ -238,11 +247,10 @@ int main(void)
 #endif
             if (err_cnt >= ERR_THRESHOLD) {
 #if APP_USE_CAN
-                send_status(st);                 /* gửi mã lỗi qua CAN */
+    send_status(st);
+    can_ok = (g_can_status == CAN_OK);
 #endif
-                LED_Set(LED_GREEN_PIN, false);
-                LED_Set(LED_RED_PIN, true);      /* đỏ: cảm biến lỗi */
-            }
+}
         }
 
         g_err_cnt = err_cnt;
