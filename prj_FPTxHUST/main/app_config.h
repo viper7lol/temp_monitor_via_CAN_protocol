@@ -28,12 +28,11 @@
 #define HEARTBEAT_INTERVAL_MS  5000U     /* Gui heartbeat khi CAN mat ket noi */
 
 /* =========================================================================
- *  NGUONG CANH BAO MAC DINH (SE TU DONG DONG BO TU FASTAPI SERVER)
+ *  NGUONG CANH BAO DUY NHAT (2 TRANG THAI: NORMAL < 30 C, WARNING >= 30 C)
+ *  Se tu dong dong bo tu FastAPI Server qua truong "warning_threshold"
  * ========================================================================= */
-#define TEMP_WARN_DEFAULT_C    35.0f
-#define TEMP_CRIT_DEFAULT_C    45.0f
-#define TEMP_EMERG_DEFAULT_C   55.0f
-#define TEMP_HYST_C            1.0f
+#define TEMP_WARN_DEFAULT_C    30.0f
+#define TEMP_HYST_C            0.5f
 
 /* Bo loc trung binh truot (so mau) */
 #define TEMP_FILTER_WINDOW     4U
