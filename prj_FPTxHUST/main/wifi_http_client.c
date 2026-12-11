@@ -174,11 +174,9 @@ esp_err_t http_client_post_json(const char *endpoint_path, const char *json_body
     if (err == ESP_OK) {
         int status = esp_http_client_get_status_code(client);
         if (status >= 200 && status < 300) {
-            float warn_c = 0.0f, crit_c = 0.0f, emerg_c = 0.0f;
-            if (extract_json_float(resp.buf, "\"warning_threshold\"", &warn_c) &&
-                extract_json_float(resp.buf, "\"critical_threshold\"", &crit_c) &&
-                extract_json_float(resp.buf, "\"emergency_threshold\"", &emerg_c)) {
-                can_processor_set_thresholds(warn_c, crit_c, emerg_c);
+            float warn_c = 0.0f;
+            if (extract_json_float(resp.buf, "\"warning_threshold\"", &warn_c)) {
+                can_processor_set_threshold(warn_c);
             }
         } else {
             ESP_LOGW(TAG, "POST %s tra ve HTTP %d: %s", endpoint_path, status, resp.buf);
