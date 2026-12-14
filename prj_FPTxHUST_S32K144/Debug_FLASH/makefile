@@ -30,7 +30,7 @@ prj_FPTxHUST.siz \
 all: prj_FPTxHUST.elf secondary-outputs
 
 # Tool invocations
-prj_FPTxHUST.elf: $(OBJS) C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/Project_Settings/Linker_Files/S32K144_64_flash.ld $(USER_OBJS)
+prj_FPTxHUST.elf: $(OBJS) D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/Project_Settings/Linker_Files/S32K144_64_flash.ld $(USER_OBJS)
 	@echo 'Building target: $@'
 	@echo 'Invoking: Standard S32DS C Linker'
 	arm-none-eabi-gcc -o "prj_FPTxHUST.elf" "@prj_FPTxHUST.args"  $(USER_OBJS) $(LIBS)

@@ -1,6 +1,5 @@
 /*
  * temp_monitor.h - Danh gia trang thai nhiet do (co tre) va phat hien loi cam bien.
- * Khong phu thuoc phan cung -> test duoc tren PC.
  */
 #ifndef TEMP_MONITOR_H
 #define TEMP_MONITOR_H
@@ -8,13 +7,12 @@
 #include <stdint.h>
 
 /* ---------- Nguong, don vi 0.1 do C ----------
- * DHT11 chi do 0..50 do C -> nguong demo. Thoi nhe/ho may say tu xa de lam nong. */
-#define TEMP_WARN_dC         350     /* 35.0 do C -> WARNING  */
-#define TEMP_ALARM_dC        400     /* 40.0 do C -> OVERHEAT */
+ * DHT11 chi do 0..50 do C -> nguong demo */
+#define TEMP_WARN_dC         300     /* 35.0 do C -> WARNING  */
+#define TEMP_ALARM_dC        301     /* 40.0 do C -> OVERHEAT */
 #define TEMP_HYST_dC         20      /* tre 2.0 do C (DHT11 do phan giai ~1 do C) */
 
-/* So lan doc loi lien tiep truoc khi bao SENSOR_FAULT.
- * DHT11 thinh thoang loi 1 lan la binh thuong -> giu gia tri cu. */
+/* So lan doc loi lien tiep truoc khi bao SENSOR_FAULT */
 #define TEMP_FAULT_COUNT     3u
 
 typedef enum {

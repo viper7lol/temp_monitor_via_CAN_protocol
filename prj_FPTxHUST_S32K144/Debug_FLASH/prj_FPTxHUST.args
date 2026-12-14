@@ -1,5 +1,5 @@
 -T
-"C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/Project_Settings/Linker_Files/S32K144_64_flash.ld"
+"D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/Project_Settings/Linker_Files/S32K144_64_flash.ld"
 -Wl,-Map,"prj_FPTxHUST.map"
 -Xlinker
 --gc-sections

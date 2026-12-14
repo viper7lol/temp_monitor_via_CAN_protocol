@@ -1,28 +1,28 @@
 src/main.o: ../src/main.c \
- C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/board.h \
- C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/S32K144.h \
- C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/clock.h \
- C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/timer_us.h \
- C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/led.h \
- C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/dht11.h \
- C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/can_bus.h \
- C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/can_frames.h \
- C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/uart.h
+ D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/board.h \
+ D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/S32K144.h \
+ D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/clock.h \
+ D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/timer_us.h \
+ D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/led.h \
+ D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/dht11.h \
+ D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/can_bus.h \
+ D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/can_frames.h \
+ D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/uart.h
 
-C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/board.h:
+D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/board.h:
 
-C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/S32K144.h:
+D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/S32K144.h:
 
-C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/clock.h:
+D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/clock.h:
 
-C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/timer_us.h:
+D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/timer_us.h:
 
-C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/led.h:
+D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/led.h:
 
-C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/dht11.h:
+D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/dht11.h:
 
-C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/can_bus.h:
+D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/can_bus.h:
 
-C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/can_frames.h:
+D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/can_frames.h:
 
-C:/Users/ADmin/workspaceS32DS.3.4/prj_FPTxHUST/include/uart.h:
+D:/temp_monitor_via_CAN_protocol/prj_FPTxHUST_S32K144/include/uart.h:

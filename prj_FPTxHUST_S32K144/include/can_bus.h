@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-/* Mã trả về của các hàm CAN (theo lưu đồ CAN_Init / CAN_SendStatus) */
+/* Mã trả về của các hàm CAN */
 typedef enum {
     CAN_OK       = 0,
     CAN_ERR_INIT = 1,   /* không vào/ra được freeze mode              */
@@ -14,7 +14,7 @@ typedef enum {
 /* FlexCAN0, 500 kbit/s, PTE4 = RX, PTE5 = TX, MB0 dùng để gửi */
 CAN_Status_t CAN_Init(void);
 
-/* Gửi khung trạng thái ID 0x100, DLC 7 (bố cục trong can_frames.h).
+/* Gửi khung trạng thái ID 0x100, DLC 7.
    alive_cnt tự tăng bên trong mỗi lần gọi. */
 CAN_Status_t CAN_SendStatus(uint8_t temp_c, uint8_t temp_dec,
                             uint8_t hum_rh, uint8_t hum_dec,

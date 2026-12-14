@@ -61,8 +61,8 @@ void DHT11_Init(void)
 {
     PCC->PCCn[DHT_PCC_INDEX] |= PCC_PCCn_CGC_MASK;
     DHT_PORT->PCR[DHT_PIN] = PORT_PCR_MUX(1)       /* GPIO                   */
-                           | PORT_PCR_PE_MASK      /* bật pull...            */
-                           | PORT_PCR_PS_MASK;     /* ...lên (dự phòng)      */
+                           | PORT_PCR_PE_MASK      /* bật điện trở kéo bên trong chip*/
+                           | PORT_PCR_PS_MASK;     /* chọn kéo lên */
     pin_release();                                 /* nghỉ ở mức HIGH        */
 }
 
@@ -72,22 +72,22 @@ DHT_Status_t DHT11_Read(DHT11_Data_t *out)
     uint32_t primask;
     uint32_t i;
 
-    /* 1. Tín hiệu start: kéo LOW 18-20 ms */
+    /* Tín hiệu start: kéo LOW 18-20 ms */
     pin_drive_low();
     Timer_DelayMs(DHT_START_LOW_MS);
 
-    /* 2. Nhả chân, chuyển sang INPUT. Từ đây cần định thời chính xác. */
+    /*  Nhả chân, chuyển sang INPUT. Từ đây cần định thời chính xác. */
     primask = irq_save_disable();
     pin_release();
 
-    /* 3. Phản hồi: DHT11 kéo LOW (sau 20-40 us), giữ ~80 us */
+    /*  Phản hồi: DHT11 kéo LOW (sau 20-40 us), giữ ~80 us */
     if (!wait_level(0U, DHT_RESP_TIMEOUT_US)) { irq_restore(primask); return DHT_ERR_RESPONSE; }
-    /* 4. DHT11 kéo HIGH ~80 us */
+    /* DHT11 kéo HIGH ~80 us */
     if (!wait_level(1U, DHT_RESP_TIMEOUT_US)) { irq_restore(primask); return DHT_ERR_RESPONSE; }
-    /* 5. [SỬA] Chờ về LOW: bắt đầu bit đầu tiên */
+    /* Chờ về LOW: bắt đầu bit đầu tiên */
     if (!wait_level(0U, DHT_RESP_TIMEOUT_US)) { irq_restore(primask); return DHT_ERR_RESPONSE; }
 
-    /* 6. Đọc 40 bit, MSB trước */
+    /* Đọc 40 bit, MSB trước */
     for (i = 0U; i < 40U; i++) {
         /* Chờ hết pha LOW ~50 us */
         if (!wait_level(1U, DHT_BIT_LOW_TIMEOUT_US)) {
@@ -100,7 +100,7 @@ DHT_Status_t DHT11_Read(DHT11_Data_t *out)
         uint32_t bit = pin_read();
 
         if (bit != 0U) {
-            /* [SỬA] chờ bit '1' về LOW có timeout */
+            /* chờ bit '1' về LOW có timeout */
             if (!wait_level(0U, DHT_BIT1_TIMEOUT_US)) {
                 irq_restore(primask);
                 return DHT_ERR_TIMEOUT;
@@ -112,7 +112,7 @@ DHT_Status_t DHT11_Read(DHT11_Data_t *out)
 
     irq_restore(primask);
 
-    /* 7. Checksum: byte 4 = tổng 4 byte đầu (lấy 8 bit thấp) */
+    /* Checksum: byte 4 = tổng 4 byte đầu (lấy 8 bit thấp) */
     uint8_t sum = (uint8_t)(data[0] + data[1] + data[2] + data[3]);
     if (sum != data[4]) {
         return DHT_ERR_CHECKSUM;

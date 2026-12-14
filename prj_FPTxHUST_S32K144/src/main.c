@@ -235,8 +235,8 @@ int main(void)
 #endif
             
 #if APP_USE_CAN
-    send_status(DHT_OK);
-    can_ok = (g_can_status == CAN_OK);
+            send_status(DHT_OK);
+            can_ok = (g_can_status == CAN_OK);
 #endif
         } else {
             if (err_cnt < 255U) {
@@ -247,8 +247,8 @@ int main(void)
 #endif
             if (err_cnt >= ERR_THRESHOLD) {
 #if APP_USE_CAN
-    send_status(st);
-    can_ok = (g_can_status == CAN_OK);
+            	send_status(st);
+            	can_ok = (g_can_status == CAN_OK);
 #endif
 }
         }

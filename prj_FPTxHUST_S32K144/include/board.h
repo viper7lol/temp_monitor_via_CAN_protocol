@@ -1,8 +1,5 @@
 /*
  * board.h - Cấu hình phần cứng cho S32K144
- *
- * GIẢ ĐỊNH: board S32K144EVB, thạch anh ngoài 8 MHz.
- * Đổi các macro dưới đây nếu nối dây khác.
  */
 #ifndef BOARD_H
 #define BOARD_H
@@ -20,13 +17,13 @@
 #define SPLLDIV2_CLK_HZ     40000000UL   /* Nguồn clock cho LPIT        */
 #define SOSCDIV2_CLK_HZ      8000000UL   /* Nguồn clock cho FlexCAN     */
 
-/* ---- DHT11: chân DATA (GIẢ ĐỊNH PTB0, cần điện trở kéo lên 4.7k-10k) ---- */
+/* ---- DHT11: chân DATA ---- */
 #define DHT_PORT            PORTB
 #define DHT_GPIO            PTB
 #define DHT_PCC_INDEX       PCC_PORTB_INDEX
 #define DHT_PIN             0U
 
-/* ---- LED RGB trên S32K144EVB: tích cực mức thấp ---- */
+/* ---- LED RGB trên S32K144EVB ---- */
 #define LED_PORT            PORTD
 #define LED_GPIO            PTD
 #define LED_PCC_INDEX       PCC_PORTD_INDEX
