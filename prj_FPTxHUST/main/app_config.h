@@ -6,11 +6,11 @@
 /* =========================================================================
  *  CAU HINH WI-FI & FASTAPI SERVER (CAN CHINH SUA TRUOC KHI NAP CODE)
  * ========================================================================= */
-#define APP_WIFI_SSID          "IP11"
-#define APP_WIFI_PASSWORD      "1234567890"
+#define APP_WIFI_SSID          "Kien Sung 2.4G"
+#define APP_WIFI_PASSWORD      "22111991"
 
 /* IP may tinh dang chay FastAPI (chay `ipconfig` tren Windows de xem IPv4) */
-#define APP_SERVER_HOST        "172.20.10.2"
+#define APP_SERVER_HOST        "192.168.1.11"
 #define APP_SERVER_PORT        8000
 
 #define APP_DEVICE_ID          "S32K144_NODE_01"
